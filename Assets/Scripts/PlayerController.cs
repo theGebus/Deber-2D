@@ -10,43 +10,50 @@ public class PlayerController : MonoBehaviour
 
     private bool isGrounded;
     private Animator animator;
-    private bool facinRight = true;
+    private SpriteRenderer spriteRenderer;
 
-    // Start se ejecuta una vez al iniciar el juego
     void Start()
     {
         rd = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
     }
 
-    // Update se ejecuta en cada frame
     void Update()
     {
-        float move = Input.GetAxis("Horizontal");
-        float SpeedAnimation = Mathf.Abs(move);
-        animator.SetFloat("Speed",SpeedAnimation);
+        float move = Input.GetAxisRaw("Horizontal");
+
+        // Animación de caminar
+        float speedAnimation = Mathf.Abs(move);
+        animator.SetFloat("Speed", speedAnimation);
 
         // Movimiento horizontal
-        rd.linearVelocity = new Vector2(move * moveSpeed, rd.linearVelocity.y);
+        rd.linearVelocity = new Vector2(
+            move * moveSpeed,
+            rd.linearVelocity.y
+        );
 
-
-        if(move>0 && !facinRight){
-            flip();
-        }else if(move< 0 && facinRight){
-            flip();
+        // Cambiar dirección del personaje sin rotarlo
+        if (move > 0)
+        {
+            spriteRenderer.flipX = false;
         }
-
+        else if (move < 0)
+        {
+            spriteRenderer.flipX = true;
+        }
 
         // Salto
         if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
             rd.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+
             isGrounded = false;
-            animator.SetBool("Jump",true);
+            animator.SetBool("Jump", true);
         }
     }
 
-    // Detectar cuando el jugador toca el suelo
+    // Detectar cuando toca el suelo
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Suelo"))
@@ -55,17 +62,13 @@ public class PlayerController : MonoBehaviour
             animator.SetBool("Jump", false);
         }
     }
-    void OnCollisionExit2D(Collision2D collision){
-        if(collision.gameObject.CompareTag("Suelo")){
+
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Suelo"))
+        {
             isGrounded = false;
         }
-    }
-
-    void flip(){
-        facinRight = ! facinRight;
-        Vector3 scale = transform.localScale;
-        scale.x *= -1;
-        transform.localScale = scale;
     }
 }
 
