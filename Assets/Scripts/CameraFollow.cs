@@ -1,7 +1,7 @@
 
 using UnityEngine;
 
-public class Camara : MonoBehaviour
+public class CameraFollow : MonoBehaviour
 {
     public Transform target;
     public float smoothSpeed = 5f;
